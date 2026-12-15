@@ -1,0 +1,42 @@
+name: Test
+on:
+  pull_request:
+  push:
+    branches:
+    - trunk
+permissions:
+  contents: read
+jobs:
+  update-script:
+    name: Tag update script
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Setup Node
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - name: Run tests
+      run: node --test update.test.js
+
+  composer-install:
+    name: Composer install without database
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    - name: Setup PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: gd, intl, pdo_mysql, zip
+        tools: composer:v2
+    - name: Validate composer.json
+      run: composer validate --no-check-lock --no-check-publish
+    - name: Install dependencies
+      run: composer install --no-interaction --no-progress
+    - name: Verify bundled packages are installed
+      run: |
+        test -f vendor/bin/shopware-deployment-helper
+        composer show shopware/agentic-commerce

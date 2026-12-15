@@ -1,0 +1,4 @@
+deployment:
+  hooks:
+    post-extension-on-project-install: |
+      bin/console sales-channel:file:enable --all
