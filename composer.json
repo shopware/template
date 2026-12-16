@@ -5,7 +5,7 @@
     "require": {
         "composer-runtime-api": "^2.0",
         "shopware/administration": "*",
-        "shopware/agentic-commerce": "^1.5",
+        "shopware/agentic-commerce": "^1.6",
         "shopware/core": "~v6.7.0",
         "shopware/deployment-helper": "*",
         "shopware/elasticsearch": "*",

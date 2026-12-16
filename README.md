@@ -19,9 +19,6 @@ On the first `vendor/bin/shopware-deployment-helper run`, the Deployment Helper 
 The hook in `.config/shopware-project.yml` then runs `bin/console sales-channel:file:enable --all`, so every sales channel serves `/llms.txt`.
 After `bin/console system:install`, the plugin is listed in the extension management and can be activated there.
 
-The plugin is distributed without a compiled Administration.
-Run `bin/build-administration.sh` or `shopware-cli project ci` to build it.
-
 To opt out, run `composer remove shopware/agentic-commerce` and delete `.config/shopware-project.yml`.
 
 ## Documentation

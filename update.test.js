@@ -5,7 +5,7 @@ import { applyTagToComposerJson, supportsAgenticCommerce } from './update.js';
 const composerJson = {
   'minimum-stability': 'stable',
   require: {
-    'shopware/agentic-commerce': '^1.5',
+    'shopware/agentic-commerce': '^1.6',
     'shopware/core': '~v6.7.0',
     'shopware/deployment-helper': '*',
   },
@@ -33,7 +33,7 @@ test('keeps agentic commerce and deployment helper for a supported tag', () => {
   const updated = applyTagToComposerJson(composerJson, 'v6.7.17.1');
 
   assert.equal(updated.require['shopware/core'], 'v6.7.17.1');
-  assert.equal(updated.require['shopware/agentic-commerce'], '^1.5');
+  assert.equal(updated.require['shopware/agentic-commerce'], '^1.6');
   assert.equal(updated.require['shopware/deployment-helper'], '*');
   assert.equal(updated['minimum-stability'], 'stable');
 });
@@ -56,6 +56,6 @@ test('sets RC stability for a release candidate tag', () => {
 test('does not mutate the input', () => {
   applyTagToComposerJson(composerJson, 'v6.6.10.34');
 
-  assert.equal(composerJson.require['shopware/agentic-commerce'], '^1.5');
+  assert.equal(composerJson.require['shopware/agentic-commerce'], '^1.6');
   assert.equal(composerJson.require['shopware/core'], '~v6.7.0');
 });
