@@ -5,11 +5,16 @@ import { execFileSync } from 'child_process';
 import { pathToFileURL } from 'url';
 
 const AGENTIC_COMMERCE_PACKAGE = 'shopware/agentic-commerce';
-const DEPLOYMENT_HOOK_CONFIG = '.config/shopware-project.yml';
+const DEPLOYMENT_HELPER_PACKAGE = 'shopware/deployment-helper';
+// The Deployment Helper reads only the first config file it finds, and this path comes last.
+// `.config/shopware-project.yml` would hide the `.shopware-project.yaml` of the shopware/paas-meta recipe.
+const DEPLOYMENT_HOOK_CONFIG = '.shopware-project.yml';
 // The deployment hook calls `sales-channel:file:enable`, which shopware/core ships since 6.7.17.0.
 // The plugin's own shopware/core constraint ends before 6.8.
 const AGENTIC_COMMERCE_MIN_CORE = [6, 7, 17, 0];
 const AGENTIC_COMMERCE_MAX_CORE_EXCLUSIVE = [6, 8, 0, 0];
+// The Deployment Helper requires PHP 8.2, shopware/core 6.5 still supports PHP 8.1.
+const DEPLOYMENT_HELPER_MIN_CORE = [6, 6, 0, 0];
 
 function git(...args) {
   return execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -42,6 +47,12 @@ export function supportsAgenticCommerce(tagName) {
     && compareVersions(version, AGENTIC_COMMERCE_MAX_CORE_EXCLUSIVE) < 0;
 }
 
+export function supportsDeploymentHelper(tagName) {
+  const version = parseVersion(tagName);
+
+  return version !== null && compareVersions(version, DEPLOYMENT_HELPER_MIN_CORE) >= 0;
+}
+
 export function applyTagToComposerJson(composerJson, tagName) {
   const updated = structuredClone(composerJson);
 
@@ -52,7 +63,24 @@ export function applyTagToComposerJson(composerJson, tagName) {
     delete updated.require[AGENTIC_COMMERCE_PACKAGE];
   }
 
+  if (!supportsDeploymentHelper(tagName)) {
+    delete updated.require[DEPLOYMENT_HELPER_PACKAGE];
+  }
+
   return updated;
+}
+
+export function createTag(name) {
+  const composerJson = applyTagToComposerJson(JSON.parse(fs.readFileSync('composer.json', 'utf8')), name);
+  fs.writeFileSync('composer.json', JSON.stringify(composerJson, null, 2));
+
+  git('add', 'composer.json');
+  if (!supportsAgenticCommerce(name)) {
+    git('rm', '-q', DEPLOYMENT_HOOK_CONFIG);
+  }
+  git('commit', '-m', `Update shopware/core to ${name}`);
+  git('tag', '-m', `Release: ${name}`, name);
+  git('reset', '--hard', 'origin/trunk');
 }
 
 function update() {
@@ -68,17 +96,7 @@ function update() {
     }
 
     console.log(`Processing new tag: ${name}`);
-    const composerJson = applyTagToComposerJson(JSON.parse(fs.readFileSync('composer.json', 'utf8')), name);
-    fs.writeFileSync('composer.json', JSON.stringify(composerJson, null, 2));
-
-    git('add', 'composer.json');
-    if (!supportsAgenticCommerce(name)) {
-      git('rm', '-q', '--ignore-unmatch', DEPLOYMENT_HOOK_CONFIG);
-    }
-    git('commit', '-m', `Update shopware/core to ${name}`);
-    git('tag', '-m', `Release: ${name}`, name);
-    git('reset', '--hard', 'origin/trunk');
-
+    createTag(name);
     console.log(`Successfully processed tag: ${name}`);
   }
 }
