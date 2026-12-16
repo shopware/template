@@ -14,12 +14,19 @@ composer create-project shopware/production:6.6.0.0 <project-name>
 
 ## Bundled packages
 
-From Shopware 6.7.17.0 on, the template requires `shopware/agentic-commerce` and `shopware/deployment-helper`.
+The template requires `shopware/deployment-helper`.
+For Shopware 6.7.17.0 and later 6.7 versions, it also requires `shopware/agentic-commerce`.
+Template releases created before these packages were added, such as 6.7.17.1, contain neither.
+
 On the first `vendor/bin/shopware-deployment-helper run`, the Deployment Helper installs and activates the Agentic Commerce plugin.
-The hook in `.config/shopware-project.yml` then runs `bin/console sales-channel:file:enable --all`, so every sales channel serves `/llms.txt`.
+The hook in `.config/shopware-project.yml` then runs `bin/console sales-channel:file:enable --all`.
+From then on, the existing Storefront and Headless sales channels serve `/llms.txt` and `/AGENTS.md`.
+Run the command again for sales channels that you add later.
+
 After `bin/console system:install`, the plugin is listed in the extension management and can be activated there.
 
-To opt out, run `composer remove shopware/agentic-commerce` and delete `.config/shopware-project.yml`.
+To opt out before the first installation, run `composer remove shopware/agentic-commerce` and remove the hook from `.config/shopware-project.yml`.
+In an installed shop, uninstall the plugin before you remove the package, see [Removing an extension](https://developer.shopware.com/docs/guides/hosting/installation-updates/deployments/deployment-helper/extensions.html#removing-an-extension).
 
 ## Documentation
 
